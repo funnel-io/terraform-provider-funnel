@@ -5,7 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.1] - Unreleased
+## [0.3.2] - Unreleased
+
+### Fixed
+
+- Updating a `funnel_data_source` in place, for example renaming it, no longer destroys and recreates it.
+- Creating a `funnel_data_source` no longer fails with "Provider produced inconsistent result after apply" when Funnel returns `remote_struct` with different spacing or key order.
+- `remote_struct` on `funnel_data_source` must now be a valid JSON object. Before, invalid values were only caught during apply.
+
+## [0.3.1] - 2026-11-27
 
 ### Added
 

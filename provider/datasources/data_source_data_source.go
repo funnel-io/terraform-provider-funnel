@@ -7,6 +7,7 @@ import (
 	"terraform-provider-funnel/provider/funnel"
 	"terraform-provider-funnel/provider/resources"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -79,6 +80,7 @@ func (d *DataSourceDataSource) Schema(ctx context.Context, req datasource.Schema
 			},
 			"remote_struct": schema.StringAttribute{
 				MarkdownDescription: "JSON-encoded remote identity fields. Null if not set.",
+				CustomType:          jsontypes.NormalizedType{},
 				Computed:            true,
 			},
 		},

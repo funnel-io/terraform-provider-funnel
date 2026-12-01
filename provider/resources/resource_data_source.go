@@ -11,6 +11,7 @@ import (
 	"terraform-provider-funnel/provider/funnel"
 	"terraform-provider-funnel/provider/planmodifiers"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -38,18 +39,18 @@ type DataSourceResource struct {
 }
 
 type DataSourceResourceModel struct {
-	Id               types.String `tfsdk:"id"`
-	Workspace        types.String `tfsdk:"workspace"`
-	Type             types.String `tfsdk:"type"`
-	Name             types.String `tfsdk:"name"`
-	DownloadDisabled types.Bool   `tfsdk:"download_disabled"`
-	RemoteId         types.String `tfsdk:"remote_id"`
-	RemoteStruct     types.String `tfsdk:"remote_struct"`
-	ExcludeFromMeld  types.Bool   `tfsdk:"exclude_data_from_funnel"`
-	State            types.String `tfsdk:"state"`
-	CredentialId     types.String `tfsdk:"credential_id"`
-	TemplateId       types.String `tfsdk:"template_id"`
-	IsDemo           types.Bool   `tfsdk:"is_demo"`
+	Id               types.String         `tfsdk:"id"`
+	Workspace        types.String         `tfsdk:"workspace"`
+	Type             types.String         `tfsdk:"type"`
+	Name             types.String         `tfsdk:"name"`
+	DownloadDisabled types.Bool           `tfsdk:"download_disabled"`
+	RemoteId         types.String         `tfsdk:"remote_id"`
+	RemoteStruct     jsontypes.Normalized `tfsdk:"remote_struct"`
+	ExcludeFromMeld  types.Bool           `tfsdk:"exclude_data_from_funnel"`
+	State            types.String         `tfsdk:"state"`
+	CredentialId     types.String         `tfsdk:"credential_id"`
+	TemplateId       types.String         `tfsdk:"template_id"`
+	IsDemo           types.Bool           `tfsdk:"is_demo"`
 }
 
 type DataSourceJSON struct {
@@ -102,10 +103,10 @@ func DataSourceFromJSON(ds DataSourceJSON, id string) DataSourceResourceModel {
 		CredentialId:     stringOrNull(ds.ConnectionId),
 		RemoteId:         stringOrNull(ds.RemoteId),
 		TemplateId:       stringOrNull(ds.TemplateId),
-		RemoteStruct:     types.StringNull(),
+		RemoteStruct:     jsontypes.NewNormalizedNull(),
 	}
 	if len(ds.RemoteStruct) > 0 && string(ds.RemoteStruct) != "null" {
-		data.RemoteStruct = types.StringValue(string(ds.RemoteStruct))
+		data.RemoteStruct = jsontypes.NewNormalizedValue(string(ds.RemoteStruct))
 	}
 	return data
 }
@@ -169,6 +170,8 @@ func (r *DataSourceResource) Schema(ctx context.Context, req resource.SchemaRequ
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
+					// Without this, the value is unknown on every update, which forces a replacement.
+					stringplanmodifier.UseStateForUnknown(),
 					stringplanmodifier.RequiresReplace(),
 				},
 				Validators: []validator.String{
@@ -213,14 +216,17 @@ func (r *DataSourceResource) Schema(ctx context.Context, req resource.SchemaRequ
 			},
 			"remote_struct": schema.StringAttribute{
 				MarkdownDescription: "A JSON-encoded object containing remote identity fields for connectors that require multiple account identifiers. Mutually exclusive with `remote_id`. Changing this forces a new resource to be created. For how `remote_struct` should be formatted for each data source type go to the guide called [data_source_remote_struct](/providers/funnel-io/funnel/latest/docs/guides/data_source_remote_struct).",
+				CustomType:          jsontypes.NormalizedType{},
 				Optional:            true,
 				Computed:            true,
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.RequiresReplace(),
+					// Without this, the value is unknown on every update, which forces a replacement.
+					stringplanmodifier.UseStateForUnknown(),
 					planmodifiers.JSONSemanticEqual(),
+					stringplanmodifier.RequiresReplace(),
 				},
 				Validators: []validator.String{
-					stringvalidator.LengthAtLeast(2),
+					stringvalidator.RegexMatches(regexp.MustCompile(`^\s*\{`), "must be a JSON object"),
 				},
 			},
 		},
@@ -260,7 +266,7 @@ func (v *remoteFieldsExclusivityValidator) MarkdownDescription(ctx context.Conte
 
 func (v *remoteFieldsExclusivityValidator) ValidateResource(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var remoteId types.String
-	var remoteStruct types.String
+	var remoteStruct jsontypes.Normalized
 
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("remote_id"), &remoteId)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("remote_struct"), &remoteStruct)...)

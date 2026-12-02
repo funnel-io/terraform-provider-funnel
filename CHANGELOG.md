@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.2] - Unreleased
 
+### Changed
+
+- The `remote_struct` guide now covers many more source types, such as the HubSpot, Salesforce and Amazon sources, for both `remote_id` and `remote_struct`.
+
 ### Fixed
 
 - Updating a `funnel_data_source` in place, for example renaming it, no longer destroys and recreates it.

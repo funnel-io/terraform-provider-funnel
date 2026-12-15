@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 403 Forbidden errors now show the reason returned by the Funnel API instead of always saying a limit was reached.
 - The Credentials guide explains 403 errors caused by credentials that aren't shared with the System user.
 
+### Fixed
+
+- `funnel_snowflake_export` and `funnel_bigquery_export` now always send `gzip = true`.
+
 ## [0.3.2] - 2026-12-02
 
 ### Changed

@@ -43,6 +43,7 @@ type FunnelBigqueryDestinationJSON struct {
 	DatasetId         string `json:"datasetId"`
 	ProjectId         string `json:"projectId"`
 	SingleTable       bool   `json:"singleTable"`
+	GZip              bool   `json:"gzip"`
 }
 
 // CredentialRef/CredentialType live on the root of the export in Funnel, but are
@@ -339,6 +340,8 @@ func prepareBigqueryExportData(data *FunnelBigqueryJSON, model BigqueryResourceM
 	common.ExportToAPI(&data.ExportSharedJSON, "bigquery")
 	data.Destination.Type = "bigquery"
 	data.Destination.SingleTable = true
+	// Gzip is always on and not configurable.
+	data.Destination.GZip = true
 	if credentialId := model.Destination.CredentialId.ValueString(); credentialId != "" {
 		data.CredentialRef = credentialId
 		data.CredentialType = "connection"

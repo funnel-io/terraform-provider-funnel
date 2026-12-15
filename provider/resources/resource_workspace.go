@@ -93,14 +93,6 @@ func (r *WorkspaceResource) Create(ctx context.Context, req resource.CreateReque
 	tflog.Info(ctx, "Creating workspace", map[string]any{"name": payload.Name})
 	respObj, apiErr := funnel.CreateSubscriptionEntity(ctx, "workspaces", r.config.SubscriptionId.ValueString(), payload, r.config)
 	if apiErr != nil {
-		if apiErr.StatusCode == 403 {
-			resp.Diagnostics.AddError(
-				"Workspace limit reached",
-				fmt.Sprintf("Workspace could not be created because your subscription has reached its workspace limit: %v", apiErr.Details),
-			)
-			return
-		}
-
 		resp.Diagnostics.AddError(
 			"Error Creating Workspace",
 			"Could not create workspace: "+apiErr.Error(),

@@ -26,6 +26,11 @@ The owner can revoke the sharing at any time.
 2. Open the System users tab and click on the System user the provider is configured with. This lists the credentials shared with it.
 3. Copy the Credential ID into the `credential_id` argument.
 
+## Forbidden errors
+
+A 403 Forbidden error on a resource with a `credential_id` usually means the credential isn't shared with the System user, or the sharing was revoked.
+The provider shows the reason returned by the Funnel API. Share the credential again or use one that is listed for the System user.
+
 ## Data sources
 
 The `funnel_data_source` resource uses a credential for the platform it downloads data from.

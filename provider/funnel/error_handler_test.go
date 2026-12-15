@@ -35,9 +35,10 @@ func TestHandleHTTPError_UnauthorizedStatus(t *testing.T) {
 	}
 }
 
-func TestHandleHTTPError_ForbiddenStatus(t *testing.T) {
+func TestHandleHTTPError_ForbiddenWithErrorMessage(t *testing.T) {
+	bodyBytes := []byte(`{"error": "Credential is not shared with the System user"}`)
 	resp := &http.Response{StatusCode: http.StatusForbidden}
-	err := HandleHTTPError(resp, []byte{})
+	err := HandleHTTPError(resp, bodyBytes)
 	if err == nil {
 		t.Fatal("expected error for forbidden status, got nil")
 	}
@@ -51,8 +52,21 @@ func TestHandleHTTPError_ForbiddenStatus(t *testing.T) {
 		t.Errorf("expected status code %d, got %d", http.StatusForbidden, apiErr.StatusCode)
 	}
 
-	if apiErr.Message != "Forbidden - limit reached" {
-		t.Errorf("expected message 'Forbidden - limit reached', got %q", apiErr.Message)
+	if apiErr.Message != "Credential is not shared with the System user" {
+		t.Errorf("expected message from response body, got %q", apiErr.Message)
+	}
+}
+
+func TestHandleHTTPError_ForbiddenWithoutErrorMessage(t *testing.T) {
+	resp := &http.Response{StatusCode: http.StatusForbidden}
+	err := HandleHTTPError(resp, []byte{})
+	apiErr, ok := err.(APIError)
+	if !ok {
+		t.Fatalf("expected APIError, got %T", err)
+	}
+
+	if apiErr.Message != "Forbidden" {
+		t.Errorf("expected message 'Forbidden', got %q", apiErr.Message)
 	}
 }
 

@@ -29,7 +29,7 @@ resource "funnel_gcs_export" "basic" {
   destination = {
     bucket             = "my-funnel-exports"
     path               = "marketing-data"
-    output_id_template = "funnel_export_{date}"
+    file_name_template = "funnel_export_{startYYYY}_{startMM}.parquet"
     credentials_ref    = "gcs-service-account-key"
     file_format        = "parquet"
   }

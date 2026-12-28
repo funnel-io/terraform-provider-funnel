@@ -26,11 +26,11 @@ type SnowflakeResource struct {
 }
 
 type ExportSnowflakeDestination struct {
-	AccountLocator types.String `tfsdk:"account_locator"`
-	TableName      types.String `tfsdk:"table_name"`
-	Database       types.String `tfsdk:"database"`
-	SchemaName     types.String `tfsdk:"schema_name"`
-	CredentialId   types.String `tfsdk:"credential_id"`
+	AccountIdentifier types.String `tfsdk:"account_identifier"`
+	TableName         types.String `tfsdk:"table_name"`
+	Database          types.String `tfsdk:"database"`
+	SchemaName        types.String `tfsdk:"schema_name"`
+	CredentialId      types.String `tfsdk:"credential_id"`
 }
 
 type SnowflakeResourceModel struct {
@@ -39,12 +39,12 @@ type SnowflakeResourceModel struct {
 }
 
 type FunnelSnowflakeDestinationJSON struct {
-	Type           string `json:"type"`
-	AccountLocator string `json:"accountLocator"`
-	TableName      string `json:"tableName"`
-	Database       string `json:"database"`
-	SchemaName     string `json:"schemaName"`
-	Version        string `json:"version"`
+	Type              string `json:"type"`
+	AccountIdentifier string `json:"accountLocator"`
+	TableName         string `json:"tableName"`
+	Database          string `json:"database"`
+	SchemaName        string `json:"schemaName"`
+	Version           string `json:"version"`
 }
 
 // CredentialRef/CredentialType live on the root of the export in Funnel, but are
@@ -62,6 +62,7 @@ func (r *SnowflakeResource) Metadata(ctx context.Context, req resource.MetadataR
 
 func (r *SnowflakeResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	type_description := "Exports data from a Funnel workspace to a table in Snowflake on a schedule." + "\n\n" +
+		"See the [Snowflake export guide](https://help.funnel.io/en/articles/3132650-snowflake-export-guide) for how to prepare Snowflake before the export can run." + "\n\n" +
 		"Authentication is handled through a Funnel credential referenced by `credential_id`. " +
 		"See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports) for how to share it with the System user and find its ID. " +
 		"The credential can be either a **Snowflake upload (PAT)** or a **Snowflake upload (Private Key)** credential."
@@ -70,36 +71,36 @@ func (r *SnowflakeResource) Schema(ctx context.Context, req resource.SchemaReque
 		MarkdownDescription: "Snowflake destination table.",
 		Required:            true,
 		Attributes: map[string]schema.Attribute{
-			"account_locator": schema.StringAttribute{
-				MarkdownDescription: "Snowflake Account Identifier. Account Locator or Organisation Name and Account Name separated by a dash (e.g. `funnel-snowflake`). May contain letters, digits, `.`, `-` and `_`, and must start with a letter or digit.",
+			"account_identifier": schema.StringAttribute{
+				MarkdownDescription: "Snowflake account identifier. Either the account locator, or the organization name and account name separated by a dash, such as `funnel-snowflake`. May contain letters, digits, `.`, `-` and `_`, and must start with a letter or digit.",
 				Required:            true,
 				Validators: []validator.String{
 					common.SnowflakeAccountValidator(),
 				},
 			},
 			"table_name": schema.StringAttribute{
-				MarkdownDescription: "Table name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
+				MarkdownDescription: "Name of the Snowflake table to export to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
 				Required:            true,
 				Validators: []validator.String{
 					common.SnowflakeIdentifierValidator(),
 				},
 			},
 			"database": schema.StringAttribute{
-				MarkdownDescription: "Database name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
+				MarkdownDescription: "Database name. The Snowflake database that holds the table. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
 				Required:            true,
 				Validators: []validator.String{
 					common.SnowflakeIdentifierValidator(),
 				},
 			},
 			"schema_name": schema.StringAttribute{
-				MarkdownDescription: "Schema name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
+				MarkdownDescription: "Name of the Snowflake schema that holds the table. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).",
 				Required:            true,
 				Validators: []validator.String{
 					common.SnowflakeIdentifierValidator(),
 				},
 			},
 			"credential_id": schema.StringAttribute{
-				MarkdownDescription: "The ID of the Funnel credential used to authenticate with Snowflake, Either a Snowflake upload (PAT) or a Snowflake upload (Private Key) credential. The credential must be shared with the System user. See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports).",
+				MarkdownDescription: "The ID of the Funnel credential used to authenticate with Snowflake, either a Snowflake upload (PAT) or a Snowflake upload (Private Key) credential. The credential must be shared with the System user. See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports).",
 				Required:            true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),

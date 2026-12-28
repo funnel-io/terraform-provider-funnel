@@ -4,12 +4,15 @@ page_title: "funnel_snowflake_export Resource - funnel"
 subcategory: ""
 description: |-
   Exports data from a Funnel workspace to a table in Snowflake on a schedule.
+  See the Snowflake export guide https://help.funnel.io/en/articles/3132650-snowflake-export-guide for how to prepare Snowflake before the export can run.
   Authentication is handled through a Funnel credential referenced by credential_id. See the Credentials guide for how to share it with the System user and find its ID. The credential can be either a Snowflake upload (PAT) or a Snowflake upload (Private Key) credential.
 ---
 
 # funnel_snowflake_export (Resource)
 
 Exports data from a Funnel workspace to a table in Snowflake on a schedule.
+
+See the [Snowflake export guide](https://help.funnel.io/en/articles/3132650-snowflake-export-guide) for how to prepare Snowflake before the export can run.
 
 Authentication is handled through a Funnel credential referenced by `credential_id`. See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports) for how to share it with the System user and find its ID. The credential can be either a **Snowflake upload (PAT)** or a **Snowflake upload (Private Key)** credential.
 
@@ -45,11 +48,11 @@ resource "funnel_snowflake_export" "basic" {
   schedule  = "CRON_TZ=UTC 0 4 * * *" # Daily at 4 AM (UTC)
 
   destination = {
-    account_locator = "myorg-myaccount"
-    database        = "MARKETING_DB"
-    schema_name     = "FUNNEL_DATA"
-    table_name      = "DAILY_PERFORMANCE"
-    credential_id   = var.snowflake_credential_id
+    account_identifier = "myorg-myaccount"
+    database           = "MARKETING_DB"
+    schema_name        = "FUNNEL_DATA"
+    table_name         = "DAILY_PERFORMANCE"
+    credential_id      = var.snowflake_credential_id
   }
 
   fields = [
@@ -103,11 +106,11 @@ resource "funnel_snowflake_export" "basic" {
 
 Required:
 
-- `account_locator` (String) Snowflake Account Identifier. Account Locator or Organisation Name and Account Name separated by a dash (e.g. `funnel-snowflake`). May contain letters, digits, `.`, `-` and `_`, and must start with a letter or digit.
-- `credential_id` (String) The ID of the Funnel credential used to authenticate with Snowflake, Either a Snowflake upload (PAT) or a Snowflake upload (Private Key) credential. The credential must be shared with the System user. See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports).
-- `database` (String) Database name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
-- `schema_name` (String) Schema name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
-- `table_name` (String) Table name to export data to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
+- `account_identifier` (String) Snowflake account identifier. Either the account locator, or the organization name and account name separated by a dash, such as `funnel-snowflake`. May contain letters, digits, `.`, `-` and `_`, and must start with a letter or digit.
+- `credential_id` (String) The ID of the Funnel credential used to authenticate with Snowflake, either a Snowflake upload (PAT) or a Snowflake upload (Private Key) credential. The credential must be shared with the System user. See the [Credentials guide](/providers/funnel-io/funnel/latest/docs/guides/credentials#exports).
+- `database` (String) Database name. The Snowflake database that holds the table. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
+- `schema_name` (String) Name of the Snowflake schema that holds the table. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
+- `table_name` (String) Name of the Snowflake table to export to. Must be 1-255 characters, start with a letter or underscore and contain only letters, digits, underscores and `$` (unquoted Snowflake identifier).
 
 
 <a id="nestedatt--fields"></a>

@@ -27,11 +27,11 @@ resource "funnel_snowflake_export" "basic" {
   schedule  = "CRON_TZ=UTC 0 4 * * *" # Daily at 4 AM (UTC)
 
   destination = {
-    account_locator = "myorg-myaccount"
-    database        = "MARKETING_DB"
-    schema_name     = "FUNNEL_DATA"
-    table_name      = "DAILY_PERFORMANCE"
-    credential_id   = var.snowflake_credential_id
+    account_identifier = "myorg-myaccount"
+    database           = "MARKETING_DB"
+    schema_name        = "FUNNEL_DATA"
+    table_name         = "DAILY_PERFORMANCE"
+    credential_id      = var.snowflake_credential_id
   }
 
   fields = [

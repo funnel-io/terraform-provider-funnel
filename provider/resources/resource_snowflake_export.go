@@ -44,6 +44,7 @@ type FunnelSnowflakeDestinationJSON struct {
 	TableName      string `json:"tableName"`
 	Database       string `json:"database"`
 	SchemaName     string `json:"schemaName"`
+	GZip           bool   `json:"gzip"`
 	Version        string `json:"version"`
 }
 
@@ -346,6 +347,8 @@ func prepareSnowflakeExportData(data *FunnelSnowflakeJSON, model SnowflakeResour
 	common.ExportToAPI(&data.ExportSharedJSON, "snowflake")
 	data.Destination.Type = "snowflake"
 	data.Destination.Version = "V2"
+	// Snowflake loads gzipped CSV, so gzip is always on and not configurable.
+	data.Destination.GZip = true
 	data.CredentialRef = model.Destination.CredentialId.ValueString()
 	data.CredentialType = "connection"
 }

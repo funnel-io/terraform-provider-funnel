@@ -28,7 +28,7 @@ type GCSResource struct {
 }
 
 type FunnelGCSDestination struct {
-	OutputIdTemplate types.String `tfsdk:"output_id_template"`
+	FileNameTemplate types.String `tfsdk:"file_name_template"`
 	Path             types.String `tfsdk:"path"`
 	Bucket           types.String `tfsdk:"bucket"`
 	GZip             types.Bool   `tfsdk:"gzip"`
@@ -43,7 +43,7 @@ type FunnelGCSResource struct {
 
 type FunnelGCSDestinationJSON struct {
 	Type             string `json:"type"`
-	OutputIdTemplate string `json:"outputIdTemplate"`
+	FileNameTemplate string `json:"outputIdTemplate"`
 	Path             string `json:"path"`
 	Bucket           string `json:"bucket"`
 	GZip             bool   `json:"gzip"`
@@ -71,22 +71,22 @@ func (r *GCSResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 		MarkdownDescription: "Google Cloud Storage destination.",
 		Required:            true,
 		Attributes: map[string]schema.Attribute{
-			"output_id_template": schema.StringAttribute{
-				MarkdownDescription: "Output ID template for the export. Must not be empty.",
+			"file_name_template": schema.StringAttribute{
+				MarkdownDescription: "File name for each exported part, including the extension, such as `funnel_export_{startYYYY}_{startMM}.csv`. It can include folders, such as `data/funnel_export.csv`. `.gz` is added when `gzip` is `true`. Use the placeholders `{startYYYY}`, `{startMM}`, `{startDD}`, `{startDate}` or `{endDate}` to give each part from `partition_by` a unique name. You can also use `{runId}`, `{runDate}`, `{runHour}`, `{workspaceId}` or `{dataShareId}`, for example to make the name unique per run or workspace. Must not be empty.",
 				Required:            true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 				},
 			},
 			"path": schema.StringAttribute{
-				MarkdownDescription: "Path for the export. Must be 1-1024 characters.",
+				MarkdownDescription: "Folder in the bucket to write the files to, such as `marketing-data`. Must be 1-1024 characters.",
 				Required:            true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 1024),
 				},
 			},
 			"bucket": schema.StringAttribute{
-				MarkdownDescription: "GCS bucket for the export. Must be 3-222 characters, contain only lowercase letters, digits, `.`, `-` and `_`, and start and end with a letter or digit.",
+				MarkdownDescription: "Name of the Cloud Storage bucket to export to. Must be 3-222 characters, contain only lowercase letters, digits, `.`, `-` and `_`, and start and end with a letter or digit.",
 				Required:            true,
 				Validators: []validator.String{
 					common.GcsBucketValidator(),
